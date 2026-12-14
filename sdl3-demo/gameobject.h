@@ -61,7 +61,7 @@ union ObjectData
 
 enum class ObjectType
 {
-	player, level, enemy, bullet
+	player, level, enemy, bullet, package
 };
 
 struct GameObject

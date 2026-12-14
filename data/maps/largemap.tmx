@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="300" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="20">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="300" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="7" nextobjectid="26">
  <tileset firstgid="1" source="demotiles.tsx"/>
  <layer id="3" name="Background" width="300" height="50">
   <data encoding="csv">
@@ -60,7 +60,7 @@
   <object id="3" name="Enemy" type="Enemy" x="2033" y="1520"/>
   <object id="4" name="Enemy" type="Enemy" x="2608" y="1295"/>
   <object id="5" name="Enemy" type="Enemy" x="1134" y="1392" width="1"/>
-  <object id="6" name="Enemy" type="Enemy" x="529" y="1552"/>
+  <object id="6" name="Enemy" type="Enemy" x="528" y="1552.67"/>
   <object id="7" name="Enemy" type="Enemy" x="848" y="1553"/>
   <object id="8" name="Enemy" type="Enemy" x="16" y="1328"/>
   <object id="10" name="Enemy" type="Enemy" x="2161" y="1329"/>
@@ -68,11 +68,15 @@
   <object id="12" name="Enemy" type="Enemy" x="3533" y="1548" width="1"/>
   <object id="13" name="Enemy" type="Enemy" x="5104" y="1361"/>
   <object id="14" name="Enemy" type="Enemy" x="5585" y="1358"/>
-  <object id="15" name="Enemy" type="Enemyt" x="5359" y="1553"/>
+  <object id="15" name="Enemy" type="Enemy" x="5359" y="1553"/>
   <object id="16" name="Enemy" type="Enemy" x="4719" y="1358"/>
   <object id="17" name="Enemy" type="Enemy" x="4561" y="1551"/>
   <object id="18" name="Enemy" type="Enemy" x="7726" y="1552" width="1"/>
   <object id="19" name="Enemy" type="Enemy" x="8077" y="1553"/>
+ </objectgroup>
+ <objectgroup id="6" name="Objects">
+  <object id="24" name="Goal" type="Package" x="8196.33" y="1543" width="23.3333" height="16.6667"/>
+  <object id="25" name="Goal" type="Package" x="672" y="1536" width="32" height="32"/>
  </objectgroup>
  <objectgroup id="5" name="Player">
   <object id="9" name="Player" type="Player" x="121" y="1315"/>
