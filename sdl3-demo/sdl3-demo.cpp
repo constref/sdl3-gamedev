@@ -2,9 +2,7 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3_mixer/SDL_mixer.h>
 #include <vector>
-#include <sstream>
 #include <string>
-#include <array>
 #include <format>
 #include <filesystem>
 
@@ -200,8 +198,6 @@ bool intersectAABB(const SDL_FRect &a, const SDL_FRect &b, glm::vec2 &overlap);
 void collisionResponse(const SDLState &state, GameState &gs, Resources &res,
 	GameObject &objA, GameObject &objB, glm::vec2 &tentativePos, glm::vec2 normal,
 	glm::vec2 overlap, float deltaTime);
-void checkCollision(const SDLState &state, GameState &gs, Resources &res,
-	GameObject &a, GameObject &b, float deltaTime);
 void handleKeyInput(const SDLState &state, GameState &gs, GameObject &obj,
 	SDL_Scancode key, bool keyDown);
 void drawParalaxBackground(const SDLState &state, const GameState &gs, SDL_Texture *texture,
