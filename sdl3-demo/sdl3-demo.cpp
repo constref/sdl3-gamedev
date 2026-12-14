@@ -762,7 +762,7 @@ void update(const SDLState &state, GameState &gs, Resources &res, GameObject &ob
 								contacts[0] = true;
 							}
 						}
-						collisionResponse(state, gs, res, obj, objB, tentativePos,normal, overlap, deltaTime);
+						collisionResponse(state, gs, res, obj, objB, tentativePos, normal, overlap, deltaTime);
 					}
 				}
 			}
