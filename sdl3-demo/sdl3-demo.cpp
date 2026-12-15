@@ -22,6 +22,7 @@ struct SDLState
     SDL_Renderer *renderer = nullptr;
     MIX_Mixer *mixer = nullptr;
     MIX_Track *trackMusic = nullptr;
+    uint64_t musicPosition = 0;
     std::array<MIX_Track *, 16> tracks{};
     uint16_t nextTrackIdx = 0;
 
@@ -216,8 +217,8 @@ int main(int argc, char *argv[])
     SDLState state;
     state.width = 1600;
     state.height = 900;
-    state.logW = 320;
-    state.logH = 180;
+    state.logW = 384;
+    state.logH = 216;
 
     if (!initialize(state))
     {
@@ -280,6 +281,19 @@ int main(int argc, char *argv[])
                     {
                         state.fullscreen = !state.fullscreen;
                         SDL_SetWindowFullscreen(state.window, state.fullscreen);
+                    }
+                    else if (event.key.scancode == SDL_SCANCODE_M)
+                    {
+                        if (MIX_TrackPlaying(state.trackMusic))
+                        {
+                            state.musicPosition =  MIX_GetTrackPlaybackPosition(state.trackMusic);
+                            MIX_StopTrack(state.trackMusic, 0);
+                        }
+                        else
+                        {
+                            MIX_PlayTrack(state.trackMusic, 0);
+                            MIX_SetTrackPlaybackPosition(state.trackMusic, state.musicPosition);
+                        }
                     }
                     break;
                 }
