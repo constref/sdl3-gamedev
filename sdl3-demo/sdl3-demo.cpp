@@ -1,11 +1,11 @@
 ﻿#include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_mixer/SDL_mixer.h>
+#include <array>
 #include <filesystem>
 #include <format>
 #include <string>
 #include <vector>
-#include <array>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb/stb_image.h>
@@ -18,11 +18,11 @@ using namespace std;
 
 struct SDLState
 {
-    SDL_Window *window;
-    SDL_Renderer *renderer;
-    MIX_Mixer *mixer;
-    MIX_Track *trackMusic;
-    std::array<MIX_Track *, 16> tracks;
+    SDL_Window *window = nullptr;
+    SDL_Renderer *renderer = nullptr;
+    MIX_Mixer *mixer = nullptr;
+    MIX_Track *trackMusic = nullptr;
+    std::array<MIX_Track *, 16> tracks{};
     uint16_t nextTrackIdx = 0;
 
     int width, height, logW, logH;
@@ -113,8 +113,17 @@ struct Resources
     MIX_Audio *loadAudio(MIX_Mixer *mixer, const std::string &filepath)
     {
         MIX_Audio *newAudio = MIX_LoadAudio(mixer, filepath.c_str(), false);
-        audio.push_back(newAudio);
-        return newAudio;
+        if (newAudio)
+        {
+            audio.push_back(newAudio);
+            return newAudio;
+        }
+        else
+        {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", std::format("Error loading {}", filepath).c_str(),
+                                     nullptr);
+            return nullptr;
+        }
     }
 
     void load(SDLState &state)
@@ -207,8 +216,8 @@ int main(int argc, char *argv[])
     SDLState state;
     state.width = 1600;
     state.height = 900;
-    state.logW = 640;
-    state.logH = 360;
+    state.logW = 320;
+    state.logH = 180;
 
     if (!initialize(state))
     {
@@ -226,7 +235,11 @@ int main(int argc, char *argv[])
 
     // start playing music automatically
     MIX_SetTrackAudio(state.trackMusic, res.audioMusic);
-    MIX_PlayTrack(state.trackMusic, 0);
+
+    SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetNumberProperty(props, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
+    SDL_SetNumberProperty(props, MIX_PROP_PLAY_FADE_IN_MILLISECONDS_NUMBER, 3000);
+    MIX_PlayTrack(state.trackMusic, props);
 
     // start the game loop
     bool running = true;
@@ -392,10 +405,25 @@ bool initialize(SDLState &state)
         cleanup(state);
         return false;
     }
+    // dedicated track for playing music
     state.trackMusic = MIX_CreateTrack(state.mixer);
+    if (!state.trackMusic)
+    {
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Error creating music track", nullptr);
+        cleanup(state);
+        return false;
+    }
+    MIX_SetTrackGain(state.trackMusic, 0.7f);
+
     for (int i = 0; i < state.tracks.size(); ++i)
     {
         state.tracks[i] = MIX_CreateTrack(state.mixer);
+        if (!state.tracks[i])
+        {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Error creating track pool", nullptr);
+            cleanup(state);
+            return false;
+        }
     }
 
     SDL_SetWindowFullscreen(state.window, state.fullscreen);
@@ -826,7 +854,7 @@ void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObjec
                     case ObjectType::level:
                     {
                         destroyBullet();
-						playAudio(res.audioShootHit, state);
+                        playAudio(res.audioShootHit, state);
                         break;
                     }
                     case ObjectType::enemy:
@@ -852,7 +880,7 @@ void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObjec
                                 objB.collider.h = 0;
                                 objB.texture = res.texEnemyDie;
                                 objB.currentAnimation = res.ANIM_ENEMY_DIE;
-								playAudio(res.audioMonsterDie, state);
+                                playAudio(res.audioMonsterDie, state);
                             }
                             playAudio(res.audioEnemyHit, state);
                         }
@@ -1041,8 +1069,7 @@ void drawParalaxBackground(const SDLState &state, const GameState &gs, SDL_Textu
 
 void playAudio(MIX_Audio *audio, SDLState &state)
 {
-    const uint16_t trackIdx = state.nextTrackIdx;
-    MIX_SetTrackAudio(state.tracks[trackIdx], audio);
-	MIX_PlayTrack(state.tracks[trackIdx], 0);
-    state.nextTrackIdx = ++state.nextTrackIdx % state.tracks.size();
+    MIX_SetTrackAudio(state.tracks[state.nextTrackIdx], audio);
+    MIX_PlayTrack(state.tracks[state.nextTrackIdx], 0);
+    state.nextTrackIdx = (state.nextTrackIdx + 1) % state.tracks.size();
 }
