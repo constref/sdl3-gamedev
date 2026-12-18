@@ -4,15 +4,17 @@
 #include <array>
 #include <filesystem>
 #include <format>
+#include <iostream>
 #include <string>
 #include <vector>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb/stb_image.h>
 
+#include "components/animationcomponent.h"
+#include "components/spritecomponent.h"
 #include "gameobject.h"
 #include "tmx.h"
-#include <iostream>
 
 using namespace std;
 
@@ -30,7 +32,10 @@ struct SDLState
     const bool *keys;
     bool fullscreen;
 
-    SDLState() : keys(SDL_GetKeyboardState(nullptr)) { fullscreen = false; }
+    SDLState() : keys(SDL_GetKeyboardState(nullptr))
+    {
+        fullscreen = false;
+    }
 };
 
 const int TILE_SIZE = 32;
@@ -54,7 +59,10 @@ struct GameState
         debugMode = false;
     }
 
-    GameObject &player() { return layers[playerLayer][playerIndex]; }
+    GameObject &player()
+    {
+        return layers[playerLayer][playerIndex];
+    }
 };
 
 struct TileSetTextures
@@ -286,7 +294,7 @@ int main(int argc, char *argv[])
                     {
                         if (MIX_TrackPlaying(state.trackMusic))
                         {
-                            state.musicPosition =  MIX_GetTrackPlaybackPosition(state.trackMusic);
+                            state.musicPosition = MIX_GetTrackPlaybackPosition(state.trackMusic);
                             MIX_StopTrack(state.trackMusic, 0);
                         }
                         else
@@ -457,8 +465,10 @@ void drawObject(const SDLState &state, GameState &gs, GameObject &obj, const Res
                 float deltaTime)
 {
     SDL_FRect src{.x = 0, .y = 0, .w = width, .h = height};
-    src.x = obj.currentAnimation != -1 ? obj.animations[obj.currentAnimation].currentFrame() * width
-                                       : (obj.spriteFrame - 1) * width;
+    //AnimationComponent *animComp = obj.getComponent<AnimationComponent>();
+    src.x = (obj.spriteFrame - 1) * width;
+    //src.x = animComp->currentAnimation != -1 ? animComp->animations[animComp->currentAnimation].currentFrame() * width
+    //                                         : (obj.spriteFrame - 1) * width;
     src.y = 0;
 
     SDL_FRect dst{
@@ -505,12 +515,6 @@ void drawObject(const SDLState &state, GameState &gs, GameObject &obj, const Res
 
 void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, float deltaTime)
 {
-    // update the animation
-    if (obj.currentAnimation != -1)
-    {
-        obj.animations[obj.currentAnimation].step(deltaTime);
-    }
-
     float currentDirection = 0;
     if (obj.type == ObjectType::player)
     {
@@ -532,7 +536,9 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
             {
                 // set shooting tex/anim
                 obj.texture = shootTex;
-                obj.currentAnimation = shootAnimIndex;
+
+                AnimationComponent *animComp = obj.getComponent<AnimationComponent>();
+                animComp->currentAnimation = shootAnimIndex;
 
                 if (weaponTimer.isTimeout())
                 {
@@ -543,7 +549,12 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
                     bullet.type = ObjectType::bullet;
                     bullet.direction = gs.player().direction;
                     bullet.texture = res.texBullet;
-                    bullet.currentAnimation = res.ANIM_BULLET_MOVING;
+
+                    AnimationComponent *animComp = new AnimationComponent(obj);
+                    animComp->currentAnimation = res.ANIM_BULLET_MOVING;
+                    animComp->animations = res.bulletAnims;
+                    bullet.addComponent(animComp);
+
                     bullet.collider = SDL_FRect{.x = 0,
                                                 .y = 0,
                                                 .w = static_cast<float>(res.texBullet->h),
@@ -554,7 +565,6 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
                     bullet.maxSpeedX = 1000.0f;
                     bullet.dynamic = true;
                     bullet.gravityFactor = 0;
-                    bullet.animations = res.bulletAnims;
 
                     // adjust bullet start position
                     const float left = 4;
@@ -585,7 +595,8 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
             else
             {
                 obj.texture = tex;
-                obj.currentAnimation = animIndex;
+                AnimationComponent *animComp = obj.getComponent<AnimationComponent>();
+                animComp->currentAnimation = animIndex;
             }
         };
 
@@ -661,7 +672,8 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
             }
             case BulletState::colliding:
             {
-                if (obj.animations[obj.currentAnimation].isDone())
+                auto *animComp = obj.getComponent<AnimationComponent>();
+                if (animComp->animations[animComp->currentAnimation].isDone())
                 {
                     obj.data.bullet.state = BulletState::inactive;
                 }
@@ -695,17 +707,21 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
                 {
                     d.state = EnemyState::shambling;
                     obj.texture = res.texEnemy;
-                    obj.currentAnimation = res.ANIM_ENEMY;
+
+                    auto *animComp = obj.getComponent<AnimationComponent>();
+                    animComp->currentAnimation = res.ANIM_ENEMY;
                 }
                 break;
             }
             case EnemyState::dead:
             {
                 obj.velocity.x = 0;
-                if (obj.currentAnimation != -1 && obj.animations[obj.currentAnimation].isDone())
+				auto *animComp = obj.getComponent<AnimationComponent>();
+                if (animComp->currentAnimation != -1 &&
+                    animComp->animations[animComp->currentAnimation].isDone())
                 {
                     // remove animation and set to last frame
-                    obj.currentAnimation = -1;
+                    animComp->currentAnimation = -1;
                     obj.spriteFrame = 18;
                 }
                 break;
@@ -819,6 +835,11 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
 
     // update position after collision checks
     obj.position = tentativePos;
+
+    // update the animation
+    auto *animComp = obj.getComponent<AnimationComponent>();
+    if (animComp)
+		animComp->update(deltaTime);
 }
 
 void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObject &objA, GameObject &objB,
@@ -855,7 +876,9 @@ void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObjec
             objA.dynamic = false;
             objA.data.bullet.state = BulletState::colliding;
             objA.texture = res.texBulletHit;
-            objA.currentAnimation = res.ANIM_BULLET_HIT;
+
+            auto *animComp = objA.getComponent<AnimationComponent>();
+            animComp->currentAnimation = res.ANIM_BULLET_HIT;
             resolveCollision();
             clearVelocity();
         };
@@ -882,7 +905,9 @@ void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObjec
                             objB.shouldFlash = true;
                             objB.flashTimer.reset();
                             objB.texture = res.texEnemyHit;
-                            objB.currentAnimation = res.ANIM_ENEMY_HIT;
+
+                            auto *animComp = objB.getComponent<AnimationComponent>();
+                            animComp->currentAnimation = res.ANIM_ENEMY_HIT;
                             d.state = EnemyState::damaged;
                             // damage the enemy and flag dead if needed
                             d.healthPoints -= 10;
@@ -893,7 +918,9 @@ void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObjec
                                 objB.collider.w = 0;
                                 objB.collider.h = 0;
                                 objB.texture = res.texEnemyDie;
-                                objB.currentAnimation = res.ANIM_ENEMY_DIE;
+
+                                auto *animComp = objB.getComponent<AnimationComponent>();
+                                animComp->currentAnimation = res.ANIM_ENEMY_DIE;
                                 playAudio(res.audioMonsterDie, state);
                             }
                             playAudio(res.audioEnemyHit, state);
@@ -997,10 +1024,19 @@ void createTiles(const SDLState &state, GameState &gs, const Resources &res)
                 if (obj.type == "Player")
                 {
                     GameObject player = createObject(1, 1, res.texIdle, ObjectType::player);
+
                     player.position = objPos;
                     player.data.player = PlayerData();
-                    player.animations = res.playerAnims;
-                    player.currentAnimation = res.ANIM_PLAYER_IDLE;
+
+                    SpriteComponent *spriteComp = new SpriteComponent(player);
+                    spriteComp->texture = res.texIdle;
+                    player.addComponent(spriteComp);
+
+                    AnimationComponent *animComp = new AnimationComponent(player);
+                    animComp->animations = res.playerAnims;
+                    animComp->currentAnimation = res.ANIM_PLAYER_IDLE;
+                    player.addComponent(animComp);
+
                     player.acceleration = glm::vec2(300, 0);
                     player.maxSpeedX = 100;
                     player.dynamic = true;
@@ -1014,8 +1050,16 @@ void createTiles(const SDLState &state, GameState &gs, const Resources &res)
                     GameObject enemy = createObject(1, 1, res.texEnemy, ObjectType::enemy);
                     enemy.position = objPos;
                     enemy.data.enemy = EnemyData();
-                    enemy.currentAnimation = res.ANIM_ENEMY;
-                    enemy.animations = res.enemyAnims;
+
+                    SpriteComponent *spriteComp = new SpriteComponent(enemy);
+                    spriteComp->texture = res.texEnemy;
+                    enemy.addComponent(spriteComp);
+
+                    AnimationComponent *animComp = new AnimationComponent(enemy);
+                    animComp->currentAnimation = res.ANIM_ENEMY;
+                    animComp->animations = res.enemyAnims;
+                    enemy.addComponent(animComp);
+
                     enemy.collider = SDL_FRect{.x = 10, .y = 4, .w = 12, .h = 28};
                     enemy.maxSpeedX = 15;
                     enemy.dynamic = true;
