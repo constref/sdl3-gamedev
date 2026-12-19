@@ -99,7 +99,7 @@ struct GameObject
     template <typename T>
     void addComponent(T *component)
     {
-        static_assert(UpdatableComponent<T>, "Valid component was not provided");
+        static_assert(Indexable<T>, "Valid component was not provided");
         attachedComponents[T::index()] = component;
     }
 

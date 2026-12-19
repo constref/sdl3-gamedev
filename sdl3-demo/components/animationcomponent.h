@@ -11,31 +11,34 @@
 class AnimationComponent : public Component
 {
 public:
-    std::vector<Animation> animations;
-    int currentAnimation;
+	std::vector<Animation> animations;
+	int currentAnimation;
 
-    AnimationComponent(GameObject &owner) : Component(owner)
-    {
-        currentAnimation = -1;
-    }
+	AnimationComponent(GameObject &owner) : Component(owner)
+	{
+		currentAnimation = -1;
+	}
 
-    void update(float deltaTime)
-    {
-        if (currentAnimation != -1)
-        {
-            animations[currentAnimation].step(deltaTime);
-        }
+	void update(float deltaTime) override
+	{
+		if (currentAnimation != -1)
+		{
+			animations[currentAnimation].step(deltaTime);
+			SpriteComponent *spriteComp = owner.getComponent<SpriteComponent>();
+			if (spriteComp)
+			{
+				spriteComp->spriteFrame = animations[currentAnimation].currentFrame();
+			}
+		}
+	}
 
-        SpriteComponent *spriteComp = owner.getComponent<SpriteComponent>();
-    }
+	static constexpr FrameStage stage()
+	{
+		return FrameStage::preRender;
+	}
 
-    static constexpr FrameStage stage()
-    {
-        return FrameStage::preRender;
-    }
-
-    static constexpr uint32_t index()
-    {
-        return static_cast<uint32_t>(ComponentIndex::animation);
-    }
+	static constexpr uint32_t index()
+	{
+		return static_cast<uint32_t>(ComponentIndex::animation);
+	}
 };

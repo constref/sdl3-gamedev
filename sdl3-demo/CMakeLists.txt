@@ -9,9 +9,11 @@ add_executable (sdl3-demo
 	"animation.h"
 	"tmx.h"
 	"tmx.cpp"
+	"gameworld.h"
 	"components/component.h"
 	"components/animationcomponent.h"
 	"components/spritecomponent.h"
+	"components/spritecomponent.cpp"
 	"ext/stb/stb_image.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)

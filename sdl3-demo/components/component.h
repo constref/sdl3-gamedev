@@ -1,5 +1,7 @@
 #pragma once
 
+#include <concepts>
+
 enum class FrameStage : uint32_t
 {
     prePhysics,
@@ -20,12 +22,13 @@ public:
     Component(GameObject &owner) : owner(owner)
     {
     }
+
+    virtual void update(float deltaTime) = 0;
 };
 
 template<typename T>
-concept UpdatableComponent = requires(T c, float dt)
+concept Indexable = requires
 {
     { T::index() } -> std::same_as<uint32_t>;
     { T::stage() } -> std::same_as<FrameStage>;
-    { c.update(dt) } -> std::same_as<void>;
 };

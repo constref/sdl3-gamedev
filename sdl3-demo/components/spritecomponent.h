@@ -6,15 +6,16 @@
 
 class SpriteComponent : public Component
 {
+public:
     int spriteFrame;
 
-public:
-    SpriteComponent(GameObject &owner) : Component(owner)
+    SpriteComponent(GameObject &owner) : Component(owner), srcRect{}
     {
-        spriteFrame = 1;
+        spriteFrame = 0;
+        texture = nullptr;
     }
 
-    void update(float deltaTime);
+    void update(float deltaTime) override;
 
     SDL_Texture *texture;
     SDL_FRect srcRect;
@@ -27,10 +28,5 @@ public:
     static constexpr uint32_t index()
     {
         return static_cast<uint32_t>(ComponentIndex::sprite);
-    }
-
-    void setSpriteFrame(int frame)
-    {
-        spriteFrame = frame;
     }
 };
