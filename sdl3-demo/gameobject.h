@@ -83,7 +83,6 @@ struct GameObject
     bool contacts[4]; // Top, Right, Bottom, Left
     float direction;
     float maxSpeedX;
-    SDL_Texture *texture;
     bool dynamic;
     bool grounded;
     SDL_FRect collider;
@@ -115,7 +114,6 @@ struct GameObject
         direction = 1;
         maxSpeedX = 0;
         position = velocity = acceleration = glm::vec2(0);
-        texture = nullptr;
         dynamic = false;
         grounded = false;
         shouldFlash = false;

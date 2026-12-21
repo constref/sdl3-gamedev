@@ -556,7 +556,8 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
 				if (state.keys[SDL_SCANCODE_J])
 				{
 					// set shooting tex/anim
-					obj.texture = shootTex;
+					SpriteComponent *spriteComp = obj.getComponent<SpriteComponent>();
+					spriteComp->texture = shootTex;
 
 					AnimationComponent *animComp = obj.getComponent<AnimationComponent>();
 					animComp->currentAnimation = shootAnimIndex;
@@ -569,7 +570,9 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
 						bullet.data.bullet = BulletData();
 						bullet.type = ObjectType::bullet;
 						bullet.direction = gs.player().direction;
-						bullet.texture = res.texBullet;
+						SpriteComponent *spriteComp = new SpriteComponent(bullet);
+						spriteComp->texture = res.texBullet;
+						bullet.addComponent(spriteComp);
 
 						AnimationComponent *animComp = new AnimationComponent(bullet);
 						animComp->currentAnimation = res.ANIM_BULLET_MOVING;
@@ -580,6 +583,10 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
 													.y = 0,
 													.w = static_cast<float>(res.texBullet->h),
 													.h = static_cast<float>(res.texBullet->h) };
+
+						spriteComp->srcRect.w = static_cast<float>(res.texBullet->h);
+						spriteComp->srcRect.h = static_cast<float>(res.texBullet->h);
+
 						const int yVariation = 40;
 						const float yVelocity = SDL_rand(yVariation) - yVariation / 2.0f;
 						bullet.velocity = glm::vec2(obj.velocity.x + 600.0f * obj.direction, yVelocity);
@@ -594,6 +601,7 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
 						const float xOffset = left + right * t;     // LERP between left and right based on direction
 						bullet.position = glm::vec2(obj.position.x + xOffset, obj.position.y + TILE_SIZE / 2 + 1);
 
+						gs.layers[gs.layers.size() - 1].push_back(bulletId);
 						// look for an inactive slot and overwrite the bullet
 						//bool foundInactive = false;
 						//for (int i = 0; i < gs.bullets.size() && !foundInactive; i++)
@@ -615,7 +623,8 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
 				}
 				else
 				{
-					obj.texture = tex;
+					SpriteComponent *spriteComp = obj.getComponent<SpriteComponent>();
+					spriteComp->texture = tex;
 					AnimationComponent *animComp = obj.getComponent<AnimationComponent>();
 					animComp->currentAnimation = animIndex;
 				}
@@ -727,7 +736,8 @@ void update(SDLState &state, GameState &gs, Resources &res, GameObject &obj, flo
 				if (d.damageTimer.step(deltaTime))
 				{
 					d.state = EnemyState::shambling;
-					obj.texture = res.texEnemy;
+					SpriteComponent *spriteComp = obj.getComponent<SpriteComponent>();
+					spriteComp->texture = res.texEnemy;
 
 					auto *animComp = obj.getComponent<AnimationComponent>();
 					animComp->currentAnimation = res.ANIM_ENEMY;
@@ -892,7 +902,8 @@ void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObjec
 			{
 				objA.dynamic = false;
 				objA.data.bullet.state = BulletState::colliding;
-				objA.texture = res.texBulletHit;
+				SpriteComponent *spriteComp = objA.getComponent<SpriteComponent>();
+				spriteComp->texture = res.texBulletHit;
 
 				auto *animComp = objA.getComponent<AnimationComponent>();
 				animComp->currentAnimation = res.ANIM_BULLET_HIT;
@@ -921,7 +932,8 @@ void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObjec
 							objB.direction = -objA.direction;
 							objB.shouldFlash = true;
 							objB.flashTimer.reset();
-							objB.texture = res.texEnemyHit;
+							SpriteComponent *spriteComp = objB.getComponent<SpriteComponent>();
+							spriteComp->texture = res.texEnemyHit;
 
 							auto *animComp = objB.getComponent<AnimationComponent>();
 							animComp->currentAnimation = res.ANIM_ENEMY_HIT;
@@ -934,7 +946,8 @@ void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObjec
 								objB.dynamic = false;
 								objB.collider.w = 0;
 								objB.collider.h = 0;
-								objB.texture = res.texEnemyDie;
+								SpriteComponent *spriteComp = objB.getComponent<SpriteComponent>();
+								spriteComp->texture = res.texEnemyDie;
 
 								auto *animComp = objB.getComponent<AnimationComponent>();
 								animComp->currentAnimation = res.ANIM_ENEMY_DIE;
