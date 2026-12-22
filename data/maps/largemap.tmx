@@ -60,9 +60,9 @@
   <object id="3" name="Enemy" type="Enemy" x="2033" y="1520"/>
   <object id="4" name="Enemy" type="Enemy" x="2608" y="1295"/>
   <object id="5" name="Enemy" type="Enemy" x="1134" y="1392" width="1"/>
-  <object id="6" name="Enemy" type="Enemy" x="528" y="1552.67"/>
+  <object id="6" name="Enemy" type="Enemy" x="498.364" y="1557.4"/>
   <object id="7" name="Enemy" type="Enemy" x="848" y="1553"/>
-  <object id="8" name="Enemy" type="Enemy" x="16" y="1328"/>
+  <object id="8" name="Enemy" type="Enemy" x="48.9091" y="1396.18"/>
   <object id="10" name="Enemy" type="Enemy" x="2161" y="1329"/>
   <object id="11" name="Enemy" type="Enemy" x="3953" y="1552"/>
   <object id="12" name="Enemy" type="Enemy" x="3533" y="1548" width="1"/>

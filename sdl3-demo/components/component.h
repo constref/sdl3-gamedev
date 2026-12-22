@@ -2,6 +2,8 @@
 
 #include <concepts>
 
+struct GameObject;
+
 enum class FrameStage : uint32_t
 {
     prePhysics,
@@ -10,8 +12,6 @@ enum class FrameStage : uint32_t
     render,
     count
 };
-
-struct GameObject;
 
 class Component
 {

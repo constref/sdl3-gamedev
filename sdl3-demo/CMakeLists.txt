@@ -14,10 +14,13 @@ add_executable (sdl3-demo
 	"components/animationcomponent.h"
 	"components/spritecomponent.h"
 	"components/spritecomponent.cpp"
+	"components/cameracomponent.h"
+	"gamestate.h"
+	"sdlstate.h"
 	"ext/stb/stb_image.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
-  set_property(TARGET sdl3-demo PROPERTY CXX_STANDARD 23)
+  set_property(TARGET sdl3-demo PROPERTY CXX_STANDARD 26)
 endif()
 
 target_link_libraries(sdl3-demo PRIVATE SDL3::SDL3 SDL3_mixer::SDL3_mixer glm::glm tinyxml2::tinyxml2)

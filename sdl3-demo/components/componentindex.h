@@ -6,6 +6,7 @@ enum class ComponentIndex : uint32_t
     movement,
     physics,
     animation,
+    camera,
     sprite,
     count
 };

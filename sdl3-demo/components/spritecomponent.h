@@ -1,6 +1,7 @@
 #pragma once
 
 #include <SDL3/SDL.h>
+#include <glm/glm.hpp>
 #include "component.h"
 #include "componentindex.h"
 
@@ -8,8 +9,9 @@ class SpriteComponent : public Component
 {
 public:
     int spriteFrame;
+    glm::vec2 size;
 
-    SpriteComponent(GameObject &owner) : Component(owner), srcRect{}
+    SpriteComponent(GameObject &owner) : Component(owner)
     {
         spriteFrame = 0;
         texture = nullptr;
@@ -18,7 +20,6 @@ public:
     void update(float deltaTime) override;
 
     SDL_Texture *texture;
-    SDL_FRect srcRect;
 
     static constexpr FrameStage stage()
     {

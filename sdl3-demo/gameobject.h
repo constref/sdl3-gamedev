@@ -1,9 +1,10 @@
 #pragma once
 #include <SDL3/SDL.h>
 #include <glm/glm.hpp>
-#include <vector>
+#include <array>
 
-#include "components/animationcomponent.h"
+#include "timer.h"
+#include "components/component.h"
 
 enum class PlayerState
 {
@@ -106,6 +107,12 @@ struct GameObject
     T *getComponent()
     {
         return static_cast<T *>(attachedComponents[T::index()]);
+    }
+
+    template <typename T>
+    void removeComponent()
+    {
+        attachedComponents[T::index()] == nullptr;
     }
 
     GameObject() : data{.level = LevelData()}, collider{0}, flashTimer(0.05f), contacts{false}
