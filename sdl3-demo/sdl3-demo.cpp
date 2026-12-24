@@ -303,6 +303,8 @@ int main(int argc, char *argv[])
         drawParalaxBackground(state, gs, res.texBg2, gs.player().velocity.x, gs.bg2Scroll, 0.3f, deltaTime);
 
         // process all objects
+        std::array<std::vector<Component *>, static_cast<uint32_t>(FrameStage::count)> processList;
+        uint32_t compCount = 0;
         for (auto &layer : gs.layers)
         {
             for (GameObjectId &objId : layer)
@@ -312,7 +314,8 @@ int main(int argc, char *argv[])
                 {
                     if (comp)
                     {
-                        comp->update(deltaTime);
+                        processList[compCount++] = comp;
+                        //comp->update(deltaTime);
                     }
                 }
             }
