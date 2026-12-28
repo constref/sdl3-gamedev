@@ -7,16 +7,16 @@
 class CameraComponent : public Component
 {
 public:
-    CameraComponent(GameObject &owner) : Component(owner)
+    CameraComponent(GameObject &owner) : Component(owner, stage())
     {
     }
 
     void update(float deltaTime) override
     {
-        //GameState &gs = GameState::instance();
-        //auto *spriteComp = owner.getComponent<SpriteComponent>();
-        //gs.mapViewport.x = (owner.position.x + spriteComp->size.x / 2) - gs.mapViewport.w / 2;
-        //gs.mapViewport.y = gs.mapSize.y * gs.mapTileSize.y - gs.mapViewport.h;
+        GameState &gs = GameState::instance();
+        auto *spriteComp = owner.getComponent<SpriteComponent>();
+        gs.mapViewport.x = (owner.position.x + spriteComp->size.x / 2) - gs.mapViewport.w / 2;
+        gs.mapViewport.y = gs.mapSize.y * gs.mapTileSize.y - gs.mapViewport.h;
     }
 
     static constexpr FrameStage stage()

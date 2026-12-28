@@ -11,7 +11,7 @@ public:
     int spriteFrame;
     glm::vec2 size;
 
-    SpriteComponent(GameObject &owner) : Component(owner)
+    SpriteComponent(GameObject &owner) : Component(owner, stage())
     {
         spriteFrame = 0;
         texture = nullptr;

@@ -14,7 +14,7 @@ public:
 	std::vector<Animation> animations;
 	int currentAnimation;
 
-	AnimationComponent(GameObject &owner) : Component(owner)
+	AnimationComponent(GameObject &owner) : Component(owner, stage())
 	{
 		currentAnimation = -1;
 	}

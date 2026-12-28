@@ -286,12 +286,6 @@ int main(int argc, char *argv[])
             }
         }
 
-        // calculate viewport position
-        GameObject &player = gs.player();
-        auto *playerSprite = player.getComponent<SpriteComponent>();
-        gs.mapViewport.x = (player.position.x + playerSprite->size.x / 2) - gs.mapViewport.w / 2;
-        gs.mapViewport.y = gs.mapSize.y * gs.mapTileSize.y - gs.mapViewport.h;
-
         // perform drawing commands
         SDL_SetRenderDrawColor(state.renderer, 20, 10, 30, 255);
         SDL_RenderClear(state.renderer);
@@ -314,10 +308,17 @@ int main(int argc, char *argv[])
                 {
                     if (comp)
                     {
-                        processList[compCount++] = comp;
-                        //comp->update(deltaTime);
+                        processList[static_cast<uint32_t>(comp->executionStage())].push_back(comp);
                     }
                 }
+            }
+        }
+
+        for (auto &stageComps : processList)
+        {
+            for (Component *comp : stageComps)
+            {
+                comp->update(deltaTime);
             }
         }
 
