@@ -11,6 +11,7 @@
 
 #include "components/animationcomponent.h"
 #include "components/cameracomponent.h"
+#include "components/inputcomponent.h"
 #include "components/spritecomponent.h"
 #include "gamestate.h"
 #include "sdlstate.h"
@@ -182,7 +183,6 @@ void createTiles(const SDLState &state, GameState &gs, const Resources &res);
 bool intersectAABB(const SDL_FRect &a, const SDL_FRect &b, glm::vec2 &overlap);
 void collisionResponse(SDLState &state, GameState &gs, Resources &res, GameObject &objA, GameObject &objB,
                        glm::vec2 &tentativePos, glm::vec2 normal, glm::vec2 overlap, float deltaTime);
-void handleKeyInput(const SDLState &state, GameState &gs, GameObject &obj, SDL_Scancode key, bool keyDown);
 void drawParalaxBackground(const SDLState &state, const GameState &gs, SDL_Texture *texture, float xVelocity,
                            float &scrollPos, float scrollFactor, float deltaTime);
 void playAudio(MIX_Audio *audio, SDLState &state);
@@ -244,12 +244,15 @@ int main(int argc, char *argv[])
                 }
                 case SDL_EVENT_KEY_DOWN:
                 {
-                    handleKeyInput(state, gs, gs.player(), event.key.scancode, true);
+                    GameState::instance().inputEvents.push_back(
+                        KeyEvent{.scancode = event.key.scancode, .isDown = true});
                     break;
                 }
                 case SDL_EVENT_KEY_UP:
                 {
-                    handleKeyInput(state, gs, gs.player(), event.key.scancode, false);
+                    GameState::instance().inputEvents.push_back(
+                        KeyEvent{.scancode = event.key.scancode, .isDown = false});
+
                     if (event.key.scancode == SDL_SCANCODE_F12)
                     {
                         gs.debugMode = !gs.debugMode;
@@ -950,6 +953,10 @@ void createTiles(const SDLState &state, GameState &gs, const Resources &res)
                     player.position = objPos;
                     player.data.player = PlayerData();
                     player.collider = {.x = 0, .y = 0, .w = TILE_SIZE, .h = TILE_SIZE};
+                    InputComponent *inputComp = new InputComponent(player);
+                    inputComp->keymap[SDL_SCANCODE_K] = ;
+
+                    player.addComponent(inputComp);
                     SpriteComponent *spriteComp = new SpriteComponent(player);
                     spriteComp->texture = res.texIdle;
                     spriteComp->size.x = TILE_SIZE;
@@ -1006,32 +1013,6 @@ void createTiles(const SDLState &state, GameState &gs, const Resources &res)
     for (auto &layer : res.map->layers)
     {
         std::visit(LayerVisitor(state, gs, res), layer);
-    }
-}
-
-void handleKeyInput(const SDLState &state, GameState &gs, GameObject &obj, SDL_Scancode key, bool keyDown)
-{
-    const float JUMP_FORCE = -200.0f;
-    const auto jump = [&]()
-    {
-        if (key == SDL_SCANCODE_K && keyDown && obj.grounded)
-        {
-            obj.velocity.y += JUMP_FORCE;
-            obj.data.player.state = PlayerState::jumping;
-        }
-    };
-
-    if (obj.type == ObjectType::player)
-    {
-        switch (obj.data.player.state)
-        {
-            case PlayerState::idle:
-            case PlayerState::running:
-            {
-                jump();
-                break;
-            }
-        }
     }
 }
 

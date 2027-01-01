@@ -2,6 +2,7 @@
 
 #include <glm/glm.hpp>
 #include "gameworld.h"
+#include "components/inputevent.h"
 
 class GameState
 {
@@ -13,6 +14,7 @@ class GameState
         mapTileSize = {};
         bg2Scroll = bg3Scroll = bg4Scroll = 0;
         debugMode = false;
+        inputEvents.reserve(256);
     }
 
 public:
@@ -25,6 +27,7 @@ public:
     glm::vec2 mapTileSize;
     float bg2Scroll, bg3Scroll, bg4Scroll;
     bool debugMode;
+    std::vector<InputEvent> inputEvents;
 
     GameObject &player()
     {

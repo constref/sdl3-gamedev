@@ -1,17 +1,8 @@
 #pragma once
 
 #include <concepts>
-
-struct GameObject;
-
-enum class FrameStage : uint32_t
-{
-    prePhysics,
-    postPhysics,
-    preRender,
-    render,
-    count
-};
+#include "../gameobject.h"
+#include "../framestage.h"
 
 class Component
 {
@@ -31,10 +22,4 @@ public:
     {
         return stage;
     }
-};
-
-template <typename T>
-concept Indexable = requires {
-    { T::index() } -> std::same_as<uint32_t>;
-    { T::stage() } -> std::same_as<FrameStage>;
 };

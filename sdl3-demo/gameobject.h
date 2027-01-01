@@ -4,7 +4,9 @@
 #include <array>
 
 #include "timer.h"
-#include "components/component.h"
+#include "components/componentindex.h"
+
+class Component;
 
 enum class PlayerState
 {

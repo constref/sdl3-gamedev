@@ -15,9 +15,13 @@ add_executable (sdl3-demo
 	"components/spritecomponent.h"
 	"components/spritecomponent.cpp"
 	"components/cameracomponent.h"
+	"components/inputcomponent.h"
+	"components/inputcomponent.cpp"
+	"components/inputevent.h"
+	"gameevent.h"
 	"gamestate.h"
 	"sdlstate.h"
-	"ext/stb/stb_image.h")
+	"ext/stb/stb_image.h" "components/inputcomponent.h" "framestage.h" "components/inputevent.h" "gameevents.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET sdl3-demo PROPERTY CXX_STANDARD 26)
